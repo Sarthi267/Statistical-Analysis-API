@@ -7,7 +7,11 @@ authors = [
     { name = "Sarthi267", email = "patel142006@gmail.com" }
 ]
 requires-python = ">=3.14"
-dependencies = []
+dependencies = [
+    "scipy>=1.18.1",
+    "scipy-stubs~=1.18.1",
+    "statsmodels>=0.15.0",
+]
 
 [project.scripts]
 pythonproject2 = "pythonproject2:main"
