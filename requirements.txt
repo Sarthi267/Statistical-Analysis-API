@@ -1,3 +1,4 @@
 scipy
 statsmodels
 pingouin
+pytest
