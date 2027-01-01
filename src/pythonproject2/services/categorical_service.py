@@ -7,7 +7,7 @@ ChiSquareLambda = Literal[
 ]
 
 def chi_square_contingency(
-    observed:Sequence[Sequence[float]],
+    observed:Sequence[float | int] | Sequence[Sequence[float]],
     correction: bool = True,
     lambda_: ChiSquareLambda | float | None = None,
     *,
@@ -43,7 +43,7 @@ def fisher_exact_test(
     alternative: Literal["two-sided", "greater", "less"] | None = None,
     *,
     method: Any = None
-):
+)-> Any:
     return stats.fisher_exact(
         table,
         alternative,
