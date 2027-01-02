@@ -95,5 +95,44 @@ def test_variance_inflation_factor():
     res = diagnostics_service.variance_inflation_factor(exog_low_vif, 1)
     assert res == pytest.approx(1.015558133809641, rel=1e-9)
 
-    # need to add test for cooks distance
+
+def test_cooks_distance():
+        x = [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0]
+        y = [3.1, 5.0, 7.2, 8.9, 11.1, 12.8, 15.0, 16.9, 19.2, 20.8, 23.0, 55.0]
+        res = diagnostics_service.cooks_distance(x, y)
+        expected_cooks = [
+                0.07041069441631351,
+                0.0205800810257379,
+                0.005569836573112651,
+                8.840792428289125e-05,
+                0.0004473836404126803,
+                0.0036068651280200246,
+                0.00751706671706776,
+                0.017817805929097,
+                0.03478566697565049,
+                0.08619793244783563,
+                0.17165359137988795,
+                2.0903120591730144
+            ]
+        expected_p_values = [
+                0.9324688493726911,
+                0.9796716221436833,
+                0.9944487289999595,
+                0.9999115967651003,
+                0.9995527364257923,
+                0.9964009274379829,
+                0.9925167184815571,
+                0.9823711059379919,
+                0.9659287347620353,
+                0.918086786077965,
+                0.8447007615344303,
+                0.174390680637715
+            ]
+        expected_threshold = 0.3333333333333333
+        expected_influential_indices = [11]
+        assert res["influential_indices"] == expected_influential_indices
+        assert res["threshold"] == expected_threshold
+        assert res["p_values"] == expected_p_values
+        assert res["cooks_distance"] == expected_cooks
+
 

@@ -5,7 +5,7 @@ import statsmodels.stats.outliers_influence as outliers
 import statsmodels.api as sm
 from statsmodels.stats.outliers_influence import OLSInfluence
 import numpy as np
-from typing import Sequence, Literal, Any, TypeAlias
+from typing import Sequence, Literal, Any, TypeAlias, TypedDict
 
 Array1D: TypeAlias = np.ndarray[tuple[int], np.dtype[np.floating | np.integer]]
 Array2D: TypeAlias = np.ndarray[tuple[int, int], np.dtype[np.floating | np.integer]]
@@ -104,33 +104,38 @@ def variance_inflation_factor(
         exog_idx,
         standardize=standardize
     )
+class CooksDistanceResult(TypedDict):
+    cooks_distance: list[float]
+    p_values: list[float]
+    threshold: float
+    influential_indices: list[int]
 def cooks_distance(
-    x_data: Array1D | Array2D,
-    y_data: Array1D
-)-> np.ndarray[tuple[int], np.dtype[np.floating]]:
+    x_data: Sequence[float] | Sequence[Sequence[float]],
+    y_data: Sequence[float],
+)-> CooksDistanceResult:
     x = np.array(x_data, dtype=float)
     y = np.array(y_data, dtype=float)
 
     if x.ndim == 1:
         x = x.reshape(-1, 1)
 
+    x_with_const = sm.add_constant(x, has_constant='add')
     if len(x) != len(y):
         raise ValueError("Predictors X and target y must have the same number of observations.")
-    if len(y) < 3:
-        raise ValueError("At least 3 observations are required.")
+    if len(y) <= x_with_const.shape[1]:
+        raise ValueError("Needs more observations than model parameters (predictors + intercept).")
 
-    x_with_const = sm.add_constant(x, has_constant='add')
+
     model = sm.OLS(y, x_with_const).fit()
 
-    influence: OLSInfluence = model.get_influence()
+    influence = OLSInfluence(model)
 
     cooks_d, p_values = influence.cooks_distance
     threshold = 4 / len(y)
     influential_indices = np.where(cooks_d > threshold)[0].tolist()
-    # fix this
-    return{
-      "cooks_distance": cooks_d.tolist(),
-      "p_values": p_values.tolist(),
-      "threshold": float(threshold),
-      "influential_indices": influential_indices
+    return {
+        "cooks_distance": cooks_d.tolist(),
+        "p_values": p_values.tolist(),
+        "threshold": float(threshold),
+        "influential_indices": influential_indices
     }
